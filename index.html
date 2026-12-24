@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Web radio</title>
+<meta name="description" content="A hand-picked radio of independent stations. Each one plays from its own stream.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Web radio"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#b9d3c6">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Chakra+Petch:ital,wght@1,600&family=Cormorant+Garamond:ital,wght@1,600&family=Jost:wght@400;500;600;700&family=Limelight&family=Raleway:wght@300&family=Shrikhand&family=Unbounded:wght@500&family=Zilla+Slab:wght@700&display=swap">
+<style>
+:root{--mint:#b9d3c6;--mint2:#a7c5b6;--mint3:#cfe2d8;--ink:#0e2b26;--deep:#10201d;--deep2:#1a302b;--pale:#eef4ef;--lamp:#fff3a8;--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px);color-scheme:light}
+*{box-sizing:border-box;min-width:0;border-radius:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;overscroll-behavior:none;background:var(--mint);color:var(--ink);font:500 16px/1.35 Jost,"Futura","Avenir Next",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+button,a.t,input{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;text-decoration:none;cursor:pointer}
+:focus-visible{outline:3px solid #c2185b;outline-offset:-3px}
+[hidden]{display:none!important}
+#radio{height:100dvh;padding:var(--top) 0 var(--bot);display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) 84px;grid-template-areas:"cap cap" "stage rail" "plate plate"}
+header{grid-area:cap;display:flex;align-items:center;gap:8px;padding:6px 8px 6px 20px;height:56px}
+h1{font-size:26px;font-weight:700;letter-spacing:-.01em;margin:0 auto 0 0;line-height:1}
+header button{height:44px;padding:0 14px;font-weight:600}
+header button:active{background:var(--mint2)}
+
+/* the stage: a dark cavity with a hinged hood over it */
+#stage{grid-area:stage;position:relative;overflow:hidden;background:var(--deep);touch-action:none;perspective:2200px;perspective-origin:50% 0}
+#hood{position:absolute;inset:0;z-index:5;background:var(--mint);transform-origin:50% 0;will-change:transform;display:grid;grid-template-rows:minmax(0,1fr) 60px;backface-visibility:hidden}
+#hood::after{content:"";position:absolute;inset:0;background:#04110e;opacity:var(--shade,0);pointer-events:none}
+#keys{display:grid;gap:3px;padding:0 0 3px;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);background:var(--mint2)}
+.key{position:relative;background:var(--mint3);padding:18px 16px 14px 20px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.key b{font-size:clamp(21px,2.6vw,34px);line-height:1.02;font-weight:600;letter-spacing:-.015em;overflow-wrap:break-word}
+.key span{font-size:15px;opacity:.78}
+.key.empty{background:var(--mint);color:#2c5148}.key.empty b{font-size:19px;font-weight:500}
+.key.on{background:var(--ink);color:var(--mint3)}
+.key.on::before,.fk.on::before,#lamp{content:"";width:12px;height:12px;border-radius:50%;background:var(--lamp);box-shadow:0 0 14px 3px #fff3a8aa}
+.key.on::before{position:absolute;right:16px;bottom:18px}
+.wait .on::before,.wait #lamp{animation:pulse 1s infinite alternate}@keyframes pulse{to{opacity:.25}}
+.lip{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;font-weight:600;font-size:17px;background:var(--mint)}
+.lip i{width:34px;height:3px;background:currentColor;box-shadow:0 7px,0 -7px}
+.lip:active{background:var(--mint2)}
+
+#fold{position:absolute;inset:0 0 auto;height:60px;z-index:6;display:flex;background:var(--mint2);gap:2px;box-shadow:0 6px 18px #0008;transform:translateY(-110%);will-change:transform}
+.fk{position:relative;flex:1 1 0;background:var(--mint3);padding:0 8px;font-size:14px;line-height:1.08;font-weight:600;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+.fk.on{background:var(--ink);color:var(--mint3)}.fk.on::before{position:absolute;right:5px;top:5px;width:8px;height:8px}
+
+.floor{position:absolute;inset:60px 0 0;display:grid;gap:3px;will-change:transform}
+#genres{grid-template-rows:56px minmax(0,1fr);z-index:1;padding-top:3px}
+#finds{grid-template-rows:84px minmax(0,1fr);z-index:2;background:var(--deep);padding-top:3px}
+#quick{display:flex;gap:3px}
+#quick .t{flex:1;padding:0 20px;font-size:18px;font-weight:600;color:var(--mint3);background:var(--deep2);display:flex;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#quick .t:active{background:#28463f}
+#spines{display:flex;gap:3px}
+.sp{background:var(--c);color:var(--k);flex:0 0 clamp(46px,5.8vw,66px);display:flex;overflow:hidden;transition:flex-grow .32s cubic-bezier(.2,.8,.2,1)}
+.sp.open{flex-grow:1}
+.sp>button{flex:0 0 clamp(46px,5.8vw,66px);writing-mode:vertical-rl;transform:rotate(180deg);text-align:right;padding:18px 0;display:flex;align-items:center;font:var(--f);text-transform:var(--tt,none);font-size:clamp(20px,2.3vw,27px);line-height:1;white-space:nowrap}
+.sp.open>button{background:var(--k);color:var(--c)}
+.gl{flex:1;display:none;grid-auto-rows:minmax(0,1fr);background:var(--pat)}
+.sp.open .gl{display:grid;animation:in .3s .1s both}@keyframes in{from{opacity:0}}
+.gl button{padding:0 26px;font:var(--f);text-transform:var(--tt,none);font-size:clamp(23px,var(--fs,3.4vw),44px);line-height:1.04;border-bottom:2px solid color-mix(in srgb,var(--k) 28%,transparent)}
+.gl button:last-child{border:0}.gl button:active{background:var(--k);color:var(--c)}
+
+/* a family keeps one colour, one letterform and one pattern everywhere it appears */
+.fd{--c:#ff3f86;--k:#24000f;--f:400 1em/1 Anton,Impact,sans-serif;--tt:uppercase;--pat:repeating-linear-gradient(90deg,#24000f12 0 14px,transparent 14px 28px)}
+.fa{--c:#cfe0f6;--k:#12305c;--f:300 1em/1.1 Raleway,"Avenir Next",sans-serif;--pat:linear-gradient(#ffffff88,transparent 45%,#12305c1f)}
+.fs{--c:#5b2ee6;--k:#ffffff;--f:italic 600 1em/1 "Chakra Petch",sans-serif;--fs:3vw;--pat:repeating-linear-gradient(0deg,#ffffff1c 0 1px,transparent 1px 26px),repeating-linear-gradient(90deg,#ffffff1c 0 1px,transparent 1px 26px)}
+.fb{--c:#f7b61c;--k:#431300;--f:400 1em/1 Shrikhand,Georgia,serif;--pat:repeating-radial-gradient(circle at 100% 100%,#43130014 0 22px,transparent 22px 44px)}
+.fj{--c:#1547b8;--k:#eaf1ff;--f:400 1em/1 Limelight,"Copperplate",serif;--pat:linear-gradient(115deg,transparent 58%,#eaf1ff1a 58% 78%,transparent 78%)}
+.fg{--c:#b53a22;--k:#fff1e4;--f:700 1em/1 "Zilla Slab",Rockwell,serif;--pat:repeating-linear-gradient(0deg,#fff1e41c 0 2px,transparent 2px 13px)}
+.fc{--c:#f1e7d2;--k:#5a1230;--f:italic 600 1em/1 "Cormorant Garamond",Georgia,serif;--fs:4vw;--pat:radial-gradient(ellipse 46px 80px at 50% 100%,#5a123014 98%,transparent) 0 0/92px 96px}
+.fe{--c:#067a52;--k:#f0fff4;--f:500 1em/1.05 Unbounded,"Avenir Next",sans-serif;--fs:2.5vw;--pat:repeating-linear-gradient(60deg,#f0fff416 0 10px,transparent 10px 30px),repeating-linear-gradient(-60deg,#f0fff416 0 10px,transparent 10px 30px)}
+.fx{--c:#cfe2d8;--k:#0e2b26;--f:600 1em/1.05 Jost,sans-serif;--pat:none}
+
+#bar{display:flex;gap:3px}
+#frame{position:relative;flex:1;background:var(--c);color:var(--k);padding:0 22px;display:flex;align-items:center;justify-content:space-between;gap:16px;overflow:hidden}
+#frame strong{font:var(--f);text-transform:var(--tt,none);font-size:clamp(23px,3.3vw,38px);line-height:1.02}
+#frame small{font-size:15px;font-weight:600;flex:none;position:relative}
+#frame::before,.key::after,.card .t::after{content:"";position:absolute;inset:0;background:currentColor;opacity:.2;transform:scaleX(0);transform-origin:0 0;pointer-events:none}
+.holding::before,.holding::after{transform:scaleX(1)!important;transition:transform .6s linear .08s}
+#next{flex:0 0 clamp(120px,19vw,190px);background:var(--deep2);color:var(--mint3);font-weight:600;font-size:18px;text-align:center}
+#next:active{background:#28463f}
+#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;perspective:1400px}
+.card{background:var(--pale);color:var(--ink);display:grid;grid-template-rows:minmax(0,1fr) 54px;transform-origin:50% 0;backface-visibility:hidden}
+.card .t{position:relative;display:grid;grid-template-rows:42% auto minmax(0,1fr);overflow:hidden}
+.card h2{margin:0;padding:18px 18px 14px;background:var(--pat),var(--c);color:var(--k);font:var(--f);text-transform:var(--tt,none);font-size:clamp(25px,2.9vw,38px);line-height:1.04;display:flex;align-items:flex-end;overflow-wrap:break-word}
+.card p{margin:0;padding:14px 18px 0;font-size:15px;line-height:1.4;text-wrap:balance}
+.card p em{font-style:normal;font-weight:600}
+.card .t>q{quotes:none;padding:12px 18px 10px;font-size:clamp(20px,2.3vw,28px);line-height:1.16;font-weight:500;letter-spacing:-.01em;align-self:center}
+.card.on .t{background:var(--lamp)}
+.card nav{display:flex;border-top:2px solid #0e2b2622}
+.card nav button{flex:1;text-align:center;font-size:16px;font-weight:600}
+.card nav button+button{border-left:2px solid #0e2b2622}
+.card nav button:active{background:#d6e4dc}
+.card.dn{animation:dn .13s ease-in both}.card.up{animation:up .22s cubic-bezier(.2,.9,.3,1.15) both}
+@keyframes dn{to{transform:rotateX(-92deg)}}@keyframes up{from{transform:rotateX(92deg)}}
+
+/* where you are: three floors, always in the same place */
+#rail{grid-area:rail;display:flex;flex-direction:column;background:var(--mint)}
+#rail button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:15px;font-weight:500;text-align:center;line-height:1.1;position:relative}
+#rail button::before{content:"";width:18px;height:18px;border-radius:50%;border:2px solid currentColor;background:var(--mint);z-index:1}
+#rail button:not(:last-child)::after{content:"";position:absolute;left:calc(50% - 1px);top:50%;width:2px;height:100%;background:#0e2b2655;margin-top:32px;height:calc(100% - 66px)}
+#rail [aria-current=true]{font-weight:700}#rail [aria-current=true]::before{background:var(--ink)}
+#plate{grid-area:plate;display:flex;align-items:stretch;min-height:92px;background:var(--ink);color:var(--mint3)}
+#say{flex:1;padding:12px 20px;display:flex;flex-direction:column;justify-content:center;gap:2px;overflow:hidden}
+#say b{font-size:26px;line-height:1.08;font-weight:600;letter-spacing:-.01em}
+#say span{font-size:17px;opacity:.9;line-height:1.25}
+#plate button,#plate a.t{padding:0 20px;font-weight:600;font-size:17px;display:flex;align-items:center;justify-content:center;text-align:center;border-left:2px solid #cfe2d822}
+#plate button:active{background:#1e463d}
+#go{background:var(--mint3)!important;color:var(--ink);min-width:112px;font-size:20px!important}
+
+#mini{position:fixed;inset:0;z-index:20;background:var(--mint);display:none;grid-template-rows:minmax(0,1fr) auto auto;touch-action:none;padding:var(--top) 0 var(--bot)}
+.mini #mini{display:grid}.mini #radio{visibility:hidden}
+#mini>div{padding:20px 22px;display:flex;flex-direction:column;justify-content:center;gap:6px;overflow:hidden;width:100%}
+#mini h2{margin:0;font-size:clamp(28px,11vw,124px);line-height:1;font-weight:600;letter-spacing:-.02em}
+#mini p{margin:0;font-size:clamp(18px,3.2vw,34px);line-height:1.2}#lamp{display:inline-block;margin-bottom:8px;background:#86a899;box-shadow:none}.playing #lamp{background:var(--lamp);box-shadow:0 0 14px 4px #fff3a8}
+#mini nav{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:3px;background:var(--mint2);padding:3px 0}
+#mini nav>*{height:84px;background:var(--mint3);font-weight:600;font-size:18px;display:flex;align-items:center;justify-content:center;text-align:center}
+#mini nav .go{background:var(--ink);color:var(--mint3);font-size:22px}
+#mini .lip{height:54px}
+
+#sheet{position:fixed;inset:0;z-index:30;background:#04110ecc;display:grid;place-items:center;padding:20px}
+#sheet>div{background:var(--pale);padding:28px 30px;width:min(560px,100%);max-height:100%;overflow:auto;-webkit-user-select:text;user-select:text}
+#sheet h2{margin:0 0 14px;font-size:30px;line-height:1.05}
+#sheet dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 20px;font-size:18px}#sheet dt{font-weight:700}#sheet dd{margin:0}
+#sheet form{display:flex;gap:3px;margin-top:6px}#sheet input{flex:1;height:54px;font-size:20px;padding:0 14px;background:#fff;border:2px solid var(--ink);cursor:text;-webkit-user-select:text;user-select:text}
+#sheet form button{background:var(--ink);color:var(--mint3);padding:0 20px;font-weight:600}
+@media(max-width:700px){
+#radio{grid-template-columns:minmax(0,1fr);grid-template-areas:"cap" "stage" "rail" "plate";grid-template-rows:auto minmax(0,1fr) auto auto}
+#rail{flex-direction:row;height:52px}#rail button{flex-direction:row;gap:8px}#rail button::before{width:14px;height:14px}
+#rail button:not(:last-child)::after{left:auto;right:-9px;top:50%;width:18px;height:2px;margin:0}
+#keys{grid-template-columns:repeat(2,minmax(0,1fr))}.key{padding:10px 12px}.key b{font-size:21px}.key span{font-size:14px}.key.empty b{font-size:16px}
+.fk{font-size:0}.fk.on{font-size:14px;flex-grow:4}.fk:not(.on)::after{content:attr(data-i);font-size:15px}
+#spines{flex-direction:column}.sp{flex-direction:column;flex-basis:36px}.sp>button{flex:0 0 36px;writing-mode:horizontal-tb;transform:none;padding:0 14px;font-size:19px}
+.gl button{font-size:21px;padding:0 16px}
+#finds{grid-template-rows:68px minmax(0,1fr)}#frame{padding:0 14px}#frame small{font-size:14px}#next{flex-basis:96px;font-size:16px}
+#cards{grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(0,1fr)}
+.card{grid-template:minmax(0,1fr)/minmax(0,1fr) 92px}.card .t{grid-template-rows:auto auto minmax(0,1fr)}.card h2{padding:7px 12px;font-size:22px}.card p{padding:6px 12px 0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card .t>q{padding:2px 12px;font-size:18px}
+.card nav{flex-direction:column;border:0;border-left:2px solid #0e2b2622}.card nav button{font-size:15px}.card nav button+button{border:0;border-top:2px solid #0e2b2622}
+#plate{flex-wrap:wrap}#say{flex:1 0 100%;padding:10px 14px 6px}#say b{font-size:21px}#say span{font-size:15px}#plate button,#plate a.t{flex:1;height:50px;padding:0 8px;font-size:15px}
+}
+@media(min-width:701px) and (max-height:620px){.key b{font-size:23px}.card .t{grid-template-rows:34% auto minmax(0,1fr)}#plate{min-height:74px}.gl button{font-size:24px}}
+@media(prefers-reduced-motion:reduce){.sp,.gl,.card,.wait .on::before{animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<div id="radio">
+<header><h1>Web radio</h1><button id="moves">How it moves</button><button id="small">Small</button></header>
+<main id="stage" aria-label="Stations">
+  <section id="genres" class="floor" aria-label="Genres"><div id="quick"></div><div id="spines"></div></section>
+  <section id="finds" class="floor" aria-label="Finds"><div id="bar"><button id="frame"></button><button id="next">Next three</button></div><div id="cards"></div></section>
+  <section id="hood" aria-label="Built in"><div id="keys"></div><button class="lip" data-go="1"><i></i>Lift the hood<i></i></button></section>
+  <section id="fold" aria-label="Built in, folded"></section>
+</main>
+<nav id="rail" aria-label="Floors"><button data-go="0">Built in</button><button data-go="1">Genres</button><button data-go="2">Finds</button></nav>
+<footer id="plate"></footer>
+</div>
+<section id="mini" aria-label="Small radio"><div><i id="lamp"></i><h2></h2><p></p></div><nav></nav><button class="lip" id="big"><i></i>Open the radio<i></i></button></section>
+<div id="sheet" hidden></div>
+<div id="live" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
+<audio id="air" preload="none"></audio>
+<script type="text/plain" id="data">rev935|Revolution 93.5|2radio.shoutcastservices.com/proxy/rev935/stream|Miami|House and EDM|DJ mixes|d1|Windows down, bass up, shirt optional.
+insom|Insomniac Radio|stream.aiir.com/hoy4lohjjgiuv.mp3|United States|House, techno, trance|Festival sets|d1,d2,d4|The festival never agreed to end.
+owr|One World Radio|playerservices.streamtheworld.com/api/livestream-redirect/OWR_INTERNATIONAL_ADP.aac|Belgium|Tomorrowland's own station||d2,d1|Fireworks at breakfast, on purpose.
+owranth|One World Anthems|playerservices.streamtheworld.com/api/livestream-redirect/OWR_ANTHEMS_ADP.aac|Belgium|Festival anthems||d2|Every chorus you've ever pointed at a ceiling for.
+owrday|Daybreak Sessions|playerservices.streamtheworld.com/api/livestream-redirect/OWR_DAYBREAK_ADP.aac|Belgium|Tomorrowland at sunrise||d3,d2|Sunrise, still dancing, zero remorse.
+rinse|Rinse FM|admin.stream.rinse.fm/proxy/rinse_uk/stream|United Kingdom|Garage, bass, club|Hosted shows|d5,d1,e5|The older cousin with keys to the basement.
+kool|Kool FM|admin.stream.rinse.fm/proxy/kool/stream|United Kingdom|Jungle, drum and bass|Hosted shows|d5|Your ribcage is a percussion section now.
+ukbass|UK Bass Radio|www.ukbassradio.com/stream|United Kingdom|UK garage, drum and bass||d5|Subwoofers with an accent.
+dubstep|Dub Step Beyond|ice6.somafm.com/dubstep-256-mp3|San Francisco|Dubstep, dub, deep bass|No ads|d5,b3|Rattles the cutlery. Let it.
+frisky|Frisky|stream.frisky.friskyradio.com/frisky_mp3_high|United States|Progressive house|DJ mixes|d4,d1|Three in the morning and nobody's checking.
+friskydeep|Frisky Deep|stream.deep.friskyradio.com/deep_mp3_high|United States|Deep house|DJ mixes|d4,d3|Lower ceiling, better conversation.
+trip|The Trip|ice6.somafm.com/thetrip-128-mp3|San Francisco|Progressive house, trance|No ads|d4|One long tunnel, beautifully lit.
+afrotl|Technolovers Afro House|0nlineradio.radioho.st/technolovers-afro-house|Germany|Afro house, afro tech||d3|Drums first. The rest is decoration.
+melotl|Technolovers Melodic|stream.technolovers.fm/melodic-house-techno|Germany|Melodic house and techno||d3,d4|Feelings, with a kick drum.
+beat|Beat Blender|ice6.somafm.com/beatblender-128-mp3|San Francisco|Deep house, downtempo|No ads|d4,d3,a3|Velvet that moves.
+floor4|4 To The Floor|stream-mixtape-geo.ntslive.net/mixtape5|London|House and techno, all eras|One long mix|d1,d4|A history lesson you sweat through.
+sweat|Sweat|stream-mixtape-geo.ntslive.net/mixtape24|London|International party music|One long mix|d3,e2,d1|Every passport in the room is dancing.
+drone|Drone Zone|ice6.somafm.com/dronezone-256-mp3|San Francisco|Atmosphere, hardly a beat|No ads|a1,a2|Nothing happens, gorgeously.
+drone2|Drone Zone 2|ice4.somafm.com/dz2-128-aac|San Francisco|Drone, wider and odder|No ads|a1|Nothing happens again, slightly weirder.
+dark|The Dark Zone|ice6.somafm.com/darkzone-256-mp3|San Francisco|Dark deep ambient|No ads|a1,s2|The abyss stares back. It has taste.
+slow|Slow Focus|stream-mixtape-geo.ntslive.net/mixtape|London|Ambient, drone, ragas|One long mix|a1,c4|Your nervous system, off the clock.
+deep1|Deep Space One|ice4.somafm.com/deepspaceone-128-mp3|San Francisco|Space music, deep ambient|No ads|a2,a1|Weightless. Go alone.
+synph|Synphaera|ice4.somafm.com/synphaera-256-mp3|San Francisco|Electronic ambient, one label|No ads|a2|Slow machines dreaming about planets.
+mission|Mission Control|ice6.somafm.com/missioncontrol-128-mp3|San Francisco|NASA and space explorers|No ads|a5,a2|Astronauts over ambient. Obviously yes.
+station|Space Station Soma|ice6.somafm.com/spacestation-320-mp3|San Francisco|Spaced-out electronica|No ads|a2,a3|Floating, with a beat to hold onto.
+gs|Groove Salad|ice6.somafm.com/groovesalad-256-mp3|San Francisco|Ambient beats and grooves|No ads|a3|The good chair, the good light, the good speakers.
+gsc|Groove Salad Classic|ice6.somafm.com/gsclassic-128-mp3|San Francisco|Early-2000s downtempo|No ads|a3|2003 called. It was very relaxed.
+fchill|Frisky Chill|stream.chill.friskyradio.com/chill_mp3_high|United States|Chilled electronic|DJ mixes|a3|The quiet room at the party, where the talk is.
+rpmellow|Radio Paradise Mellow|stream.radioparadise.com/mellow-320|United States|Mellow, hand-mixed||a3,g4|Soft-spoken and never once dull.
+cliq|cliqhop|ice6.somafm.com/cliqhop-256-mp3|San Francisco|Blips, beeps, IDM|No ads|a4|Robots, giggling.
+n5|n5MD|ice6.somafm.com/n5md-128-mp3|San Francisco|Ambient, post-rock|No ads|a4,a1,c4|Cries in synthesizer. Feels better.
+digi|Digitalis|ice6.somafm.com/digitalis-256-mp3|San Francisco|Digitally bent analog rock|No ads|a4,g3|Guitars put through a very kind machine.
+data|Datawave|stream.nightride.fm/datawave.mp3|Online|Glitchy synthwave, IDM||a4,s1|The modem has feelings and a light show.
+field|Field Recordings|stream-mixtape-geo.ntslive.net/mixtape23|London|Natural sound, worldwide|One long mix|a5|Somebody else's rain. Exquisite.
+sf1033|SF 10-33|ice6.somafm.com/sf1033-128-mp3|San Francisco|Ambient over city radio calls|No ads|a5,a1|A city muttering in its sleep.
+night|Nightride FM|stream.nightride.fm/nightride.mp3|Online|Synthwave, outrun||s1|Chrome, palm trees, no speed limit.
+chill|Chillsynth|stream.nightride.fm/chillsynth.mp3|Online|Chillsynth, instrumental||s1,a3|Same car, parked by the water.
+space|Spacesynth|stream.nightride.fm/spacesynth.mp3|Online|Space disco, vocoder Italo||s5,s1,a2|Disco with a launch window.
+darks|Darksynth|stream.nightride.fm/darksynth.mp3|Online|Cyberpunk, synthmetal||s2,s1|The villain has excellent speakers.
+horror|Horrorsynth|stream.nightride.fm/horrorsynth.mp3|Online|Horrorsynth, witch house||s2|Something's in the basement and it's got rhythm.
+ebsm|EBSM|stream.nightride.fm/ebsm.mp3|Online|Industrial, clubbing||s2|Boots, steel, sweat. Dress accordingly.
+doomed|Doomed|ice6.somafm.com/doomed-256-mp3|San Francisco|Dark industrial, ambient|No ads|s2,g5,a1|Halloween, fully committed.
+vapor|Vaporwaves|ice6.somafm.com/vaporwaves-128-mp3|San Francisco|Vaporwave, all of it|No ads|s3|A dead mall with the fountain still on.
+plaza|Plaza One|radio.plaza.one/mp3|Online|Vaporwave, future funk||s3|Marble bust, pink sunset, no further questions.
+yumi|Yumi Co.|yumicoradio.net/stream|France|Future funk, city pop||s3,e1|A sugar rush in a sequined jacket.
+u80|Underground 80s|ice6.somafm.com/u80s-256-mp3|San Francisco|Early-80s UK synthpop|No ads|s4|Eyeliner with a drum machine.
+poptron|PopTron|ice6.somafm.com/poptron-128-mp3|San Francisco|Electropop, indie dance|No ads|s4,g3|Sparkle as a structural material.
+tube|The Tube|stream-mixtape-geo.ntslive.net/mixtape26|London|Post-punk, minimal wave|One long mix|s4,s2|Art school, unheated, unforgettable.
+discom|Disco Magic|radio.discomagic.ru/all|Russia|Italo disco||s5|Full moustache, full wattage.
+fantasy|Fantasy Italo|italo.live-streams.nl/fantasy|Netherlands|Italo disco||s5|Robots in love on the Adriatic.
+soul7|Seven Inch Soul|ice6.somafm.com/7soul-128-mp3|San Francisco|Vintage soul off the 45s|No ads|b1|Crackle, heartbreak, handclaps. In that order.
+rns|Rock'n'Soul Radio|stream0.wfmu.org/rocknsoul|New Jersey|Rock and soul oldies|Listener-funded|b1,g4|A jukebox with a wild streak.
+feel|Feelings|stream-mixtape-geo.ntslive.net/mixtape27|London|Sweet soul, gospel, boogie|One long mix|b1,b2|Church, then the dance floor, then church.
+jrsoul|Jazz Radio Soul|jazz-wr10.ice.infomaniak.ch/jazz-wr10-128.mp3|France|Soul||b1|Silk shirt, top button open.
+funky|Funky Radio|funkyradio.streamingmedia.it/audio.aac|United States|60s and 70s funk||b2|Stank face, involuntary.
+boogie|Disco Funk Boogie|discofunk.streamingmedia.it/usa|United States|70s-80s disco, modern soul||b2,s5|The mirrorball's day job.
+pool|Poolside|stream-mixtape-geo.ntslive.net/mixtape4|London|Balearic, boogie, sophisti-pop|One long mix|b2,g4|Linen. Ice. No emails.
+drummer|Give the Drummer|stream0.wfmu.org/drummer|New Jersey|WFMU's rarities channel|Listener-funded|e5,b2|The drummer gets some. The drummer earned it.
+reggae|Heavyweight Reggae|ice6.somafm.com/reggae-256-mp3|San Francisco|Reggae, ska, rocksteady|No ads|b3|Bass you could lean a ladder against.
+island|Island Time|stream-mixtape-geo.ntslive.net/mixtape21|London|Reggae, dub, plenty more|One long mix|b3|The clock has been asked to leave.
+low|Low Key|stream-mixtape-geo.ntslive.net/mixtape2|London|Lo-fi hip-hop, smooth R'n'B|One long mix|b4|Homework music for people done with homework.
+fluid|Fluid|ice6.somafm.com/fluid-128-mp3|San Francisco|Instrumental hip-hop, future soul|No ads|b4,b5|Underwater, in expensive sneakers.
+rap|Rap House|stream-mixtape-geo.ntslive.net/mixtape22|London|808s and champagne|One long mix|b5|Entrance music for the kitchen.
+nova|Radio Nova|novazz.ice.infomaniak.ch/novazz-128.mp3|France|Whatever's good|Hosted shows|b5,e2,b2|Paris, showing off.
+secret|Secret Agent|ice6.somafm.com/secretagent-128-mp3|San Francisco|Spy soundtracks, lounge|No ads|j1|You're overdressed. Good.
+illin|Illinois Street Lounge|ice6.somafm.com/illstreet-128-mp3|San Francisco|Bachelor pad, exotica|No ads|j1,j2|A sunken living room with opinions.
+insound|The In-Sound|ice6.somafm.com/insound-128-mp3|San Francisco|60s-70s Euro pop|No ads|j1,g4|Go-go boots, subtitles, tremendous hair.
+eswing|Electro Swing|jazz-wr04.ice.infomaniak.ch/jazz-wr04-128.mp3|France|Electro swing||j1|Great-grandma's dance card, plugged in.
+tiki|Tiki Time|ice6.somafm.com/tikitime-256-mp3|San Francisco|Tiki, vintage island|No ads|j2|A drink with its own weather.
+coco|The Forbidden Coconut|radio.theforbiddencoconut.com/stream.mp3|United States|Exotica||j2|Bird calls by men in good suits.
+sheena|Sheena's Jungle Room|stream0.wfmu.org/sheena|New Jersey|Trashy vintage rock and roll|Listener-funded|j2,b1,g4|Leopard print, and it means it.
+bossa|Bossa Beyond|ice6.somafm.com/bossa-256-mp3|San Francisco|Bossa nova, samba|No ads|j3|Singing quietly because they can.
+ashiya|Ashiya Radio|s3.radio.co/sc8d895604/listen|Japan|Bossa and easy jazz||j3|Rio, with impeccable manners.
+latin|Latin Jazz|jazz-wr09.ice.infomaniak.ch/jazz-wr09-128.mp3|France|Latin jazz||j3,j4|Hips first, theory later.
+sonic|Sonic Universe|ice6.somafm.com/sonicuniverse-256-mp3|San Francisco|Avant-garde jazz|No ads|j4|Jazz that left the building and kept going.
+wwfm|Worldwide FM|worldwide-fm.radiocult.fm/stream|United Kingdom|Global jazz, soul, club|Hosted shows|j4,e2|A record collection with air miles.
+wwoz|WWOZ|wwoz-sc.streamguys1.com/wwoz-hi.mp3|New Orleans|Jazz, brass, blues|Hosted shows|j4,b2|The parade is coming down your hallway.
+tsf|TSF Jazz|tsfjazz.ice.infomaniak.ch/tsfjazz-high.mp3|France|Jazz|Hosted shows|j5,j4|Black coffee with a saxophone in it.
+swissj|Radio Swiss Jazz|stream.srg-ssr.ch/m/rsj/mp3_128|Switzerland|Jazz, soul, blues||j5|Precision-engineered finger snapping.
+piano|Piano Jazz|jzr-piano.ice.infomaniak.ch/jzr-piano.mp3|France|Piano jazz||j5|Last pianist in the bar. Nobody's leaving.
+women|Only Women|jazz-wr16.ice.infomaniak.ch/jazz-wr16-128.mp3|France|Jazz, all women's voices||j5,b1|Divas. That's the whole pitch.
+boot|Boot Liquor|ice6.somafm.com/bootliquor-320-mp3|San Francisco|Americana, old country|No ads|g1|Heartbreak with a tab open.
+grass|The Bluegrass Jamboree|the-bluegrass-jamboree.radiocult.fm/stream|United States|Bluegrass||g1|Fast fingers, front porch, no brakes.
+folk|Folk Forward|ice6.somafm.com/folkfwd-128-mp3|San Francisco|Indie folk, folk classics|No ads|g1,g2|A sweater you can hear.
+thistle|ThistleRadio|ice6.somafm.com/thistle-128-mp3|San Francisco|Celtic, roots and branches|No ads|g2|Moor, mist, somebody's tremendous beard.
+celtic|Celtic Music Radio|uksoutha.streaming.broadcast.radio/celtic|United Kingdom|Celtic, trad||g2|The pub is full. Squeeze in.
+lush|Lush|ice6.somafm.com/lush-128-mp3|San Francisco|Mellow vocals, soft synths|No ads|g3,a3|Satin, whispering.
+dream|Dreampop Radio|dreampopradio.stream.laut.fm/dreampopradio|Germany|Dream pop, shoegaze||g3|Reverb as a way of life.
+indie|Indie Pop Rocks!|ice6.somafm.com/indiepop-128-mp3|San Francisco|Indie pop, new and old|No ads|g3|Crushes, recorded at home.
+s70|Left Coast 70s|ice6.somafm.com/seventies-320-mp3|San Francisco|Mellow 70s album rock|No ads|g4|Golden hour, for a whole decade.
+yacht|Yacht Rock Miami|anchor.yachtrock.miami/listen/yacht_rock_miami/perignon.mp3|United States|Yacht rock||g4,b2|Nobody here owns a boat. Nobody cares.
+memory|Memory Lane|stream-mixtape-geo.ntslive.net/mixtape6|London|Psychedelic|One long mix|g4|The wallpaper is breathing and you're fine.
+rprock|Radio Paradise Rock|stream.radioparadise.com/rock-320|United States|Rock, hand-mixed||g4|Loud, but raised well.
+covers|Covers|ice6.somafm.com/covers-128-mp3|San Francisco|Nothing but covers|No ads|g3,g4|Songs you know in someone else's clothes.
+metal|Metal Detector|ice6.somafm.com/metal-128-mp3|San Francisco|Black, doom, prog, sludge|No ads|g5|Catharsis, heavily amplified.
+stew|Doom Stew|stream.doomstew.com/listen/doom_stew_radio/radio.mp3|United States|Doom, stoner||g5|Riffs the size of furniture.
+boston|Boston Early Music|wgbh-live.streamguys1.com/BostonEarlyMusic-8112-aac|Boston|Early music||c1,c2|Candlelight, damp stone, a very serious lute.
+early|Early Music|stream.laut.fm/early_music|Germany|Medieval, Renaissance||c1|The 1500s had bangers.
+baroque|1.FM Baroque|strm112.1.fm/baroque_mobile_mp3|Switzerland|Baroque||c2|More ornament. No, more.
+venice|Venice Classic Radio|uk2.streamingpulse.com/ssl/vcr1|Italy|Classical||c2,c3|Gilt frames, wet streets, strings.
+swissc|Radio Swiss Classic|stream.srg-ssr.ch/m/rsc_de/mp3_128|Switzerland|Classical||c2|Not one hair out of place.
+opera|Classicnl Opera|classic.nl/streams/?s=opera|Netherlands|Opera||c3|Everyone dies. Everyone sings about it first.
+cfmz|The New Classical FM|live.amperwave.net/direct/mzmedia-cfmzfmmp3-ibc2|Canada|Classical 96.3|Hosted shows|c3,c5|Puccini in rush-hour traffic.
+ici|ICI Musique Classique|rcavliveaudio.akamaized.net/hls/live/2007000/MUSE/master.m3u8|Canada|Classical, in French|Public radio|c3,c4|Your tax dollars, playing the cello.
+sheet|Sheet Music|stream-mixtape-geo.ntslive.net/mixtape35|London|Classical and contemporary|One long mix|c4|Composers who skipped the powdered wig.
+glass|All Philip Glass|live.radioart.com/fPhilip_glass.mp3|Greece|Philip Glass, only||c4|Again. Again, but holier. Again.
+cinema|United Music Cinema|icy.unitedradio.it/um058.mp3|Italy|Film music||c5|Walk to the fridge like it's the third act.
+filmr|Filmradio|stream.laut.fm/filmradio|Germany|Film scores||c5|The strings swell. You're doing dishes.
+otaku|Otaku|stream-mixtape-geo.ntslive.net/mixtape36|London|Game and anime soundtracks|One long mix|c5,e1|Final boss, lovely view.
+jcity|Japan City Pop|play.streamafrica.net/japancitypop|Japan|City pop||e1,b2|Tokyo, 1984, neon sliding over the hood.
+cityp|City Poppers|stream.zeno.fm/ricmeoweux2uv|Japan|City pop||e1|Expensive stereo, imaginary seaside.
+rpworld|Radio Paradise World|stream.radioparadise.com/world-etc-320|United States|World, hand-mixed||e2|The whole planet, well sequenced.
+zam|ZamRock Radio|zamrock-relay.mega-utilities.com/stream/radio.mp3|Switzerland|70s Zambian psych rock||e2,g4|Zambia, the seventies, fuzz pedal on fire.
+fado|All Fado|live.radioart.com/fFado.mp3|Greece|Fado||e3|Longing, and proud of it.
+flam|Flamenco FM|sonic.mediatelekom.net/8534/;|Spain|Flamenco||e3|Stamps the floor until you feel something.
+enflam|Energía Flamenca|axarquia.emisiononline.es/radio/8020/radio.mp3|Spain|Flamenco||e3|Heat. Just heat.
+goa|Suburbs of Goa|ice6.somafm.com/suburbsofgoa-128-mp3|San Francisco|Desi beats and beyond|No ads|e4,e2|Tabla, bass, incense, strobe.
+indo|Indo Deep House|radio.indodeephouse.com/listen/organic.mp3|United States|Indian organic house||e4,d3|A sitar walks into a very good club.
+ghazal|Lyca Ghazals|listen-lycaradio.sharp-stream.com/lyca_gold_2.mp3|United Kingdom|Ghazals||e4|Poetry that knows exactly what it did.
+wfmu|WFMU|stream0.wfmu.org/freeform-128k.mp3|New Jersey|Freeform, truly anything|Listener-funded|e5|Someone's weird uncle, given a transmitter.
+kexp|KEXP|kexp.streamguys1.com/kexp160.aac|Seattle|New music, all kinds|Hosted shows|e5,g3|The friend who's always right about bands.
+nts1|NTS 1|stream-relay-geo.ntslive.net/stream|London|Live, anything goes|Hosted shows|e5|London, live, no idea what's next.
+nts2|NTS 2|stream-relay-geo.ntslive.net/stream2|London|Live, anything goes|Hosted shows|e5|The other London. Equally unsupervised.
+kiosk|Kiosk Radio|kioskradiobxl.out.airtime.pro/kioskradiobxl_b|Belgium|DJs, eclectic|Hosted shows|e5,d4|A DJ in a hut in a park. Perfect.
+alhara|Radio alHara|stream.radioalhara.net/ra|Bethlehem|Music, talk, sound art|Hosted shows|e5,e2|A whole neighbourhood, broadcasting to yours.
+dublab|dublab|dublab.out.airtime.pro/dublab_a|United States|Eclectic, future roots|Hosted shows|e5,a3|Barefoot, with a serious record budget.
+lyl|LYL Radio|icecast.lyl.live/live|France|Experimental, eclectic|Hosted shows|e5,a4|Strange, French, correct.
+noods|Noods|noods-radio.radiocult.fm/stream|United Kingdom|Eclectic, underground|Hosted shows|e5|Silly name. Serious records.
+cash|Cashmere Radio|cashmereradio.out.airtime.pro/cashmereradio_b|Germany|Experimental, spoken|Hosted shows|e5,a5|Berlin thinking out loud.
+refuge|Refuge Worldwide|streaming.radio.co/s3699c5e49/listen|Germany|Community, club, talk|Hosted shows|e5,d4|Berlin with the door held open.
+mello|Le Mellotron|www.lemellotron.com/stream|France|Eclectic, groove-first|Hosted shows|e5,b2|Excellent crates. Stay late.</script>
+<script>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const FAM={
+ d:['Dance floor','Miami house and EDM','Festival mainstage','Afro and melodic house','After-hours progressive','Jungle, dubstep, UK bass'],
+ a:['Ambient','Beatless drone','Deep space','Downtempo chill','Glitch and IDM','Field recordings'],
+ s:['Synths','Synthwave','Darksynth, industrial','Vaporwave, future funk','Early-80s synthpop','Italo disco'],
+ b:['Soul and bass','Soul 45s','Funk and boogie','Roots reggae and dub','Lo-fi hip-hop','808s and future beats'],
+ j:['Jazz and lounge','Spy lounge','Tiki and exotica','Bossa nova','Far-out jazz','Piano jazz and divas'],
+ g:['Guitars','Bluegrass, old country','Celtic and trad','Dream pop','70s and psych rock','Doom and sludge'],
+ c:['Classical','Medieval, Renaissance','Baroque','Opera','Modern composition','Film scores'],
+ e:['Elsewhere','Tokyo city pop','Global grooves','Fado and flamenco','Desi beats, ghazals','Freeform']};
+/* words the open station directory files each genre under */
+const TAG={d1:'house',d2:'edm',d3:'afro house',d4:'progressive house',d5:'drum and bass',a1:'drone',a2:'space',a3:'downtempo',a4:'idm',a5:'nature',s1:'synthwave',s2:'industrial',s3:'vaporwave',s4:'new wave',s5:'italo disco',b1:'soul',b2:'funk',b3:'dub',b4:'lofi',b5:'hip-hop',j1:'lounge',j2:'exotica',j3:'bossa nova',j4:'jazz',j5:'jazz',g1:'bluegrass',g2:'celtic',g3:'shoegaze',g4:'psychedelic',g5:'doom metal',c1:'early music',c2:'baroque',c3:'opera',c4:'contemporary classical',c5:'film music',e1:'city pop',e2:'world music',e3:'fado',e4:'bollywood',e5:'eclectic'};
+const S=$('#data').textContent.trim().split('\n').map(l=>{const [id,name,u,place,what,how,g,line]=l.split('|');return{id,name,url:'https://'+u,place,what,how,g:g.split(','),line}});
+const by=Object.fromEntries(S.map(s=>[s.id,s]));
+const fam=s=>s&&s.g[0]?'f'+s.g[0][0]:'fx',gname=g=>FAM[g[0]][+g[1]];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('webradio.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('webradio.'+k,JSON.stringify(v))}catch{}}};
+store.get('extra',[]).forEach(s=>by[s.id]=s);
+let shelf=store.get('shelf',['rev935','insom','owr','rinse']).filter(i=>by[i]);
+let cur=null,on=false,wait=false,note='',open='d',frame=null,deck=[],at=0,pos=0,target=0,raf=0;
+/* Inside claude.ai a page may not carry outside sound, so stations open in their own tab there. */
+let HAND=/claude/i.test(location.hostname);
+addEventListener('securitypolicyviolation',e=>{if(/^media/.test(e.effectiveDirective||e.violatedDirective)&&!HAND){HAND=true;on=wait=false;draw()}});
+const tapEl=(s,cls,inner,x='')=>HAND?`<a class="t ${cls}" href="${esc(s.url)}" target="_blank" rel="noopener" draggable="false" data-tune="${esc(s.id)}" data-hold="${esc(s.id)}" ${x}>${inner}</a>`:`<button class="t ${cls}" data-tune="${esc(s.id)}" data-hold="${esc(s.id)}" ${x}>${inner}</button>`;
+
+/* ---- sound ---- */
+const air=$('#air');let tries=0,clock=0;
+function load(){const s=by[cur];if(!s)return;wait=true;note='Tuning in';air.src=s.url;air.play().catch(e=>{if(e.name==='NotAllowedError'){wait=on=false;note='Tap Play to start';draw()}});clearTimeout(clock);clock=setTimeout(()=>{if(wait)fail()},14000);draw();media()}
+function fail(){if(!on||HAND)return;if(tries++<2){setTimeout(()=>on&&load(),900*tries);return}wait=on=false;note="This one isn't answering. Try another.";clearTimeout(clock);quiet();draw()}
+function quiet(){air.pause();air.removeAttribute('src');air.load()}
+function tune(id){cur=id;tries=0;if(HAND){on=true;note='';setTimeout(draw,60);return}on=true;load()}
+function stop(){on=wait=false;note='';clearTimeout(clock);if(!HAND)quiet();draw()}
+function toggle(){cur?(on?stop():tune(cur)):shelf[0]&&tune(shelf[0])}
+air.addEventListener('playing',()=>{wait=false;tries=0;note='';clearTimeout(clock);draw();media()});
+air.addEventListener('waiting',()=>{if(on){wait=true;clearTimeout(clock);clock=setTimeout(()=>{if(wait)fail()},14000);draw()}});
+air.addEventListener('error',()=>{if(on&&air.getAttribute('src'))fail()});air.addEventListener('ended',()=>{if(on)load()});
+function step(d){const L=shelf;if(!L.length)return;const i=L.indexOf(cur),n=L[(i<0?(d>0?0:L.length-1):(i+d+L.length)%L.length)];if(HAND){cur=n;on=false;note='';draw()}else tune(n)}
+function media(){const m=navigator.mediaSession,s=by[cur];if(!m||!s)return;try{if(navigator.audioSession)navigator.audioSession.type='playback';m.metadata=new MediaMetadata({title:s.name,artist:s.line||s.what,album:'Web radio'});for(const[a,f]of[['play',()=>tune(cur)],['pause',stop],['stop',stop],['previoustrack',()=>step(-1)],['nexttrack',()=>step(1)],['seekbackward',null],['seekforward',null]])try{m.setActionHandler(a,f)}catch{}}catch{}}
+
+/* ---- the frame: what the finds are related to ---- */
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const near=(a,b)=>{if(!a.g.length)return Math.random();let n=0;a.g.forEach((g,i)=>b.g.forEach((h,j)=>{if(g===h)n+=(i?2:4)+(j?0:2);else if(g[0]===h[0])n+=.6}));if(a.how&&a.how===b.how)n+=.5;return n?n+Math.random()*.9:0};
+let job=0;
+function setFrame(f){frame=f;at=0;const me=++job;let first,rest;
+ if(f.g){first=[...mix(S.filter(s=>s.g[0]===f.g)),...mix(S.filter(s=>s.g.slice(1).includes(f.g)))];rest=mix(S.filter(s=>s.g[0][0]===f.g[0]&&!first.includes(s)))}
+ else if(f.near){const a=by[f.near];first=S.filter(s=>s.id!==a.id).map(s=>[near(a,s),s]).filter(x=>x[0]>1.4).sort((x,y)=>y[0]-x[0]).map(x=>x[1]);rest=[]}
+ else{first=mix(S);rest=[]}
+ deck=[...first,...rest];store.set('frame',f);
+ const tag=TAG[f.g||f.near&&by[f.near].g[0]];if(tag&&!HAND)directory('tag='+encodeURIComponent(tag)+'&tagExact=true',18).then(L=>{if(me===job&&L.length)deck.splice(Math.max(first.length,at+3),0,...L)})}
+async function directory(q,n){const seen=new Set(S.map(s=>s.name.toLowerCase()));for(const h of['de1','de2','fi1'])try{const r=await fetch(`https://${h}.api.radio-browser.info/json/stations/search?${q}&hidebroken=true&is_https=true&order=clickcount&reverse=true&limit=${n*2}`,{signal:AbortSignal.timeout(6000)});const L=(await r.json()).filter(s=>/^https:/.test(s.url_resolved)&&/MP3|AAC/.test(s.codec)&&!seen.has(s.name.trim().toLowerCase())&&seen.add(s.name.trim().toLowerCase())).slice(0,n).map(s=>({id:'x'+s.stationuuid,name:s.name.trim().replace(/^[^\p{L}\p{N}]+/u,'').slice(0,38)||'Unnamed',url:s.url_resolved,place:s.country||'Somewhere',what:(s.tags||'').split(',').filter(Boolean).slice(0,2).join(', ')||'Unlabelled',how:'',g:[],line:'Straight from the directory. No notes yet.'}));L.forEach(s=>by[s.id]??=s);return L}catch{}return[]}
+const three=()=>{if(!deck.length)return[];const n=Math.min(3,deck.length);return Array.from({length:n},(_,i)=>deck[(at+i)%deck.length])};
+function more(){at+=3;if(at>=deck.length){at=0;if(!frame.near)deck=mix(deck)}flip()}
+function clearFrame(){setFrame({all:1});flip();say('Frame cleared. Finds come from everywhere.')}
+const say=t=>$('#live').textContent=t;
+
+/* ---- drawing ---- */
+const facts=s=>[s.place,s.what,s.how].filter(Boolean).map(esc);
+function card(s){return`<article class="card ${fam(s)} ${s.id===cur?'on':''}">${tapEl(s,'',`<h2>${esc(s.name)}</h2><p><em>${esc(s.place)}</em> · ${[s.what,s.how].filter(Boolean).map(esc).join(' · ')}</p><q>${esc(s.line)}</q>`,`aria-label="Play ${esc(s.name)}. ${esc(s.line)}"`)}<nav><button data-build="${esc(s.id)}">${shelf.includes(s.id)?'Take out':'Build in'}</button><button data-near="${esc(s.id)}">Near this</button></nav></article>`}
+function cards(){$('#cards').innerHTML=three().map(card).join('')}
+function flip(){const old=$$('.card');if(!old.length||matchMedia('(prefers-reduced-motion:reduce)').matches){drawFrame();cards();return}
+ old.forEach((c,i)=>{c.style.animationDelay=i*70+'ms';c.classList.add('dn')});drawFrame();setTimeout(()=>{cards();$$('.card').forEach((c,i)=>{c.style.animationDelay=i*70+'ms';c.classList.add('up');c.onanimationend=()=>c.classList.remove('up')})},130+70*(old.length-1))}
+function drawFrame(){const f=frame,b=$('#frame');b.className=f.g?'f'+f.g[0]:f.near?fam(by[f.near]):'fx';
+ b.innerHTML=`<strong>${f.g?esc(gname(f.g)):f.near?'Near '+esc(by[f.near].name):'Everything'}</strong><small>${f.all?'Tap to choose a genre':'Hold to reset'}</small>`}
+function drawShelf(){const n=Math.max(8,shelf.length+(shelf.length<12?1:0)),rows=[];
+ for(let i=0;i<(n>8?12:8);i++){const s=by[shelf[i]];rows.push(s?tapEl(s,'key'+(s.id===cur?' on':''),`<b>${esc(s.name)}</b><span>${esc(s.what)}</span>`):`<button class="key empty" data-find><b>${i===shelf.length?'Add a station by name':''}</b></button>`)}
+ $('#keys').innerHTML=rows.join('');
+ $('#fold').innerHTML=shelf.map((id,i)=>tapEl(by[id],'fk'+(id===cur?' on':''),esc(by[id].name),`data-i="${i+1}" aria-label="${esc(by[id].name)}"`)).join('')||'<button class="fk" data-go="0">Built in</button>'}
+function drawGenres(){$('#quick').innerHTML=(cur?`<button class="t" data-near="${esc(cur)}">Near ${esc(by[cur].name)}</button>`:'')+'<button class="t" data-all>Everything</button>'}
+function spines(){$('#spines').innerHTML=Object.entries(FAM).map(([k,v])=>`<div class="sp f${k} ${k===open?'open':''}"><button data-fam="${k}" aria-expanded="${k===open}">${esc(v[0])}</button><div class="gl">${v.slice(1).map((g,i)=>`<button data-genre="${k}${i+1}">${esc(g)}</button>`).join('')}</div></div>`).join('')}
+function openFam(k){open=k;store.set('fam',k);$$('.sp').forEach(e=>{const y=e.classList.contains('f'+k);e.classList.toggle('open',y);e.firstChild.setAttribute('aria-expanded',y)})}
+function drawPlate(){const s=by[cur],b=document.body.classList;b.toggle('wait',wait);b.toggle('playing',on&&!wait);
+ const line=s?(note||s.line):'Tap a key to tune in.',go=HAND&&s?`<a class="t go" id="go" href="${esc(s.url)}" target="_blank" rel="noopener">Play in Safari</a>`:`<button class="go" id="go" data-toggle>${on?'Stop':'Play'}</button>`;
+ $('#plate').innerHTML=`<div id="say"><b>${esc(s?s.name:'Nothing on yet')}</b><span>${esc(line)}</span></div>`+(s?`<button data-near="${esc(s.id)}">Near this</button><button data-build="${esc(s.id)}">${shelf.includes(s.id)?'Take out':'Build in'}</button>`:'')+go;
+ $('#mini h2').textContent=s?s.name:'Web radio';$('#mini p').textContent=line;
+ $('#mini nav').innerHTML='<button data-step="-1">Back</button>'+go.replace(' id="go"','')+'<button data-step="1">Next</button>'}
+function draw(){drawShelf();drawGenres();drawPlate();$$('.card').forEach(c=>c.classList.toggle('on',c.querySelector('.t').dataset.tune===cur))}
+
+/* ---- the hinge: one number, 0 built in, 1 genres, 2 finds ---- */
+const hood=$('#hood'),fold=$('#fold'),G=$('#genres'),F=$('#finds');
+function place(){const p=Math.min(pos,1),q=Math.max(pos-1,0);
+ hood.style.transform=`rotateX(${p*89}deg)`;hood.style.setProperty('--shade',p*.45);hood.style.visibility=p>.985?'hidden':'visible';
+ fold.style.transform=`translateY(${-110*(1-Math.max(0,(p-.72)/.28))}%)`;
+ G.style.transform=`translateY(${-q*34}%)`;G.style.visibility=q>.985?'hidden':'visible';
+ F.style.transform=`translateY(${(1-q)*104}%)`;F.style.visibility=q<.015?'hidden':'visible'}
+function go(n){n=Math.max(0,Math.min(2,n));if(n===2&&!frame){setFrame({all:1});drawFrame();cards()}
+ const from=pos,t0=performance.now(),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,ms=calm?1:200+240*Math.min(1,Math.abs(n-from));if(target!==n)say(['Built in','Genres','Finds'][n]);target=n;
+ hood.inert=n!==0;fold.inert=n===0;G.inert=n!==1;F.inert=n!==2;$$('#rail button').forEach((b,i)=>b.setAttribute('aria-current',i===n));
+ cancelAnimationFrame(raf);const f=t=>{const k=Math.min(1,(t-t0)/ms);pos=from+(n-from)*(1-(1-k)**3);place();if(k<1)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
+function along(d){if(target===0)step(d);else if(target===1){const K=Object.keys(FAM);openFam(K[(K.indexOf(open)+d+K.length)%K.length])}else more()}
+
+/* ---- hands: tap, swipe, hold ---- */
+let P=null,mute=0;
+const drop=()=>{clearTimeout(P?.h);$$('.holding').forEach(e=>e.classList.remove('holding'))};
+function down(e){if(e.button||P)return;const h=e.target.closest('[data-hold],#frame'),mini=!!e.target.closest('#mini');P={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,p:pos,ax:'',mini,h:0};
+ if(h&&!(h.id==='frame'&&frame?.all)){h.classList.add('holding');P.h=setTimeout(()=>{mute=performance.now()+900;const id=h.dataset.hold;drop();P=null;navigator.vibrate?.(12);id?nearTo(id):clearFrame()},680)}}
+function move(e){if(!P||e.pointerId!==P.id)return;const dx=e.clientX-P.x,dy=e.clientY-P.y;if(!P.ax){if(Math.hypot(dx,dy)<11)return;P.ax=Math.abs(dy)>Math.abs(dx)?'y':'x';drop();cancelAnimationFrame(raf);P.p=pos}
+ if(P.ax==='y'&&!P.mini){pos=Math.max(0,Math.min(2,Math.max(P.p-1,Math.min(P.p+1,P.p-dy/$('#stage').clientHeight*1.25))));if(pos>1&&!frame){setFrame({all:1});drawFrame();cards()}place()}}
+function up(e){if(!P||e.pointerId!==P.id)return;const p=P,dx=e.clientX-p.x,dy=e.clientY-p.y;drop();P=null;if(!p.ax)return;mute=performance.now()+350;
+ const v=Math.abs(p.ax==='y'?dy:dx)/Math.max(1,e.timeStamp-p.t),far=Math.abs(p.ax==='y'?dy:dx);const yes=e.type!=='pointercancel'&&(far>70||v>.45&&far>24);
+ if(p.mini){if(yes)p.ax==='x'?step(dx<0?1:-1):dy<0&&small(false);return}
+ if(p.ax==='y')go(yes?Math.round(p.p)+(dy<0?1:-1):Math.round(p.p));else if(yes)along(dx<0?1:-1)}
+for(const el of[$('#stage'),$('#mini')])el.addEventListener('pointerdown',down);
+addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up);
+addEventListener('contextmenu',e=>{if(e.target.closest('[data-hold],#frame'))e.preventDefault()});addEventListener('dragstart',e=>e.preventDefault());
+let wh=0,wt=0;$('#stage').addEventListener('wheel',e=>{e.preventDefault();const n=performance.now();if(n<wt)return;wh+=e.deltaY;if(Math.abs(wh)>60){go(target+(wh>0?1:-1));wh=0;wt=n+650}},{passive:false});
+
+function nearTo(id){if(!by[id])return;setFrame({near:id});if(target===2)flip();else{drawFrame();cards()}go(2)}
+function build(id){const i=shelf.indexOf(id);if(i>=0)shelf.splice(i,1);else{if(shelf.length>=12){note='The shelf holds twelve. Take one out first.';drawPlate();return}shelf.push(id)}
+ store.set('shelf',shelf);store.set('extra',shelf.filter(x=>x[0]==='x'&&by[x].url).map(x=>by[x]).filter(s=>!S.includes(s)));say(by[id].name+(i>=0?' taken out':' built in'));draw();$$(`.card [data-build="${CSS.escape(id)}"]`).forEach(b=>b.textContent=i>=0?'Build in':'Take out')}
+function small(y){document.body.classList.toggle('mini',y);store.set('mini',y);$('#radio').inert=y;if(!y&&pos!==target)go(target)}
+function sheet(h){const s=$('#sheet');s.hidden=!h;if(h){s.innerHTML='<div role="dialog" aria-modal="true">'+h+'</div>';s.querySelector('input')?.focus()}}
+const MOVES='<h2>How it moves</h2><dl><dt>Tap</dt><dd>plays a station.</dd><dt>Up</dt><dd>goes further out: built in, genres, finds.</dd><dt>Down</dt><dd>comes home.</dd><dt>Sideways</dt><dd>gives you the next one: station, genre family or three finds.</dd><dt>Hold a station</dt><dd>finds others near it.</dd><dt>Hold the filter</dt><dd>clears it.</dd></dl>';
+const FIND='<h2>Add a station by name</h2><form><input id="q" enterkeyhint="search" autocomplete="off" placeholder="Station name" aria-label="Station name"><button>Look</button></form>';
+async function look(q){q=q.trim();if(!q)return;sheet('');const w=q.toLowerCase(),mine=S.filter(s=>s.name.toLowerCase().includes(w));const L=HAND?[]:await directory('name='+encodeURIComponent(q),9);
+ frame={all:1,q};job++;at=0;deck=[...mine,...L];drawFrame();$('#frame strong').textContent=deck.length?`Named "${q}"`:`${HAND?"Not on board: ":"Nothing called "}"${q}"`;$('#frame small').textContent='Tap to choose a genre';cards();go(2)}
+
+addEventListener('click',e=>{if(performance.now()<mute&&e.target.closest('#stage,#mini')){e.preventDefault();e.stopPropagation();return}
+ const t=e.target;if(t.closest('#sheet')){if(!t.closest('#sheet>div'))sheet('');return}
+ const b=t.closest('button,a.t');if(!b)return;const d=b.dataset;
+ if(d.tune)tune(d.tune);else if(d.go)go(+d.go);else if(d.fam)openFam(d.fam);
+ else if(d.genre){setFrame({g:d.genre});drawFrame();cards();go(2)}
+ else if(d.near)nearTo(d.near);else if('all'in d){setFrame({all:1});drawFrame();cards();go(2)}
+ else if(d.build)build(d.build);else if('toggle'in d)toggle();else if(d.step)step(+d.step);else if('find'in d)sheet(FIND);
+ else if(b.id==='frame')go(1);else if(b.id==='next')more();else if(b.id==='small')small(true);else if(b.id==='big')small(false);else if(b.id==='moves')sheet(MOVES);
+ else if(b.id==='go'||b.classList.contains('go')){on=true;drawPlate()}},true);
+$('#sheet').addEventListener('submit',e=>{e.preventDefault();look($('#q').value)});
+addEventListener('keydown',e=>{if(e.target.matches('input')){if(e.key==='Escape')sheet('');return}const k=e.key;
+ if(k==='Escape')$('#sheet').hidden?go(target-1):sheet('');else if(k==='ArrowDown'||k==='PageDown')go(target+1);else if(k==='ArrowUp'||k==='PageUp')go(target-1);
+ else if(k==='ArrowRight')along(1);else if(k==='ArrowLeft')along(-1);else if((k==='Delete'||k==='Backspace')&&target===2)clearFrame();else if(k===' '&&!e.target.closest('button,a'))toggle();else return;e.preventDefault()});
+
+open=store.get('fam','d') in FAM?store.get('fam','d'):'d';spines();
+const f0=store.get('frame',null);if(f0&&(f0.g&&TAG[f0.g]||f0.near&&by[f0.near])){setFrame(f0);drawFrame();cards()}
+draw();place();go(0);
+/* A widget or a shared link opens the radio on one station: ?s=<its id or its stream address>. Only stations on board are accepted. */
+const ask=new URLSearchParams(location.search).get('s'),sent=ask&&S.find(s=>s.id===ask||s.url==='https://'+ask);
+const tiny=matchMedia('(max-width:440px) and (max-height:520px)');if(sent){document.body.classList.add('mini');$('#radio').inert=true;tune(sent.id)}else small(tiny.matches||store.get('mini',false));tiny.addEventListener('change',e=>small(e.matches));
+window.claude?.hot?.snapshot?.(()=>({cur,target,frame,mini:document.body.classList.contains('mini')}));
+window.claude?.hot?.ready?.(d=>{if(!d||!('target'in d))return;if(by[d.cur]){cur=d.cur;draw()}if(d.frame&&!d.frame.q){setFrame(d.frame);drawFrame();cards()}go(d.target);small(!!d.mini)});
+}</script>
+</body></html>
